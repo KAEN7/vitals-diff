@@ -1,0 +1,22 @@
+{
+  "name": "vitals-diff",
+  "version": "0.1.0",
+  "description": "Compare a React app's Lighthouse performance & bundle size before vs. after a change (baseline branch vs. current working tree). Supports Next.js/Vite/CRA and single/monorepo, and uses git worktree so it never touches your working tree.",
+  "author": {
+    "name": "kaen7"
+  },
+  "homepage": "https://github.com/kaen7/vitals-diff",
+  "repository": "https://github.com/kaen7/vitals-diff",
+  "license": "MIT",
+  "icon": "./assets/icon.png",
+  "keywords": [
+    "performance",
+    "lighthouse",
+    "web-vitals",
+    "bundle-size",
+    "react",
+    "nextjs",
+    "vite",
+    "benchmark"
+  ]
+}

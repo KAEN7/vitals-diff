@@ -1,0 +1,6 @@
+node_modules/
+scripts/node_modules/
+scripts/package-lock.json
+vitals-diff-report.html
+*.log
+.DS_Store

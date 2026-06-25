@@ -1,0 +1,11 @@
+{
+  "name": "vitals-diff-engine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "vitals-diff measurement engine dependencies (lazy-installed on first run)",
+  "dependencies": {
+    "chrome-launcher": "^1.1.2",
+    "lighthouse": "^12.2.1"
+  }
+}

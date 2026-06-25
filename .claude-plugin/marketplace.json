@@ -1,0 +1,27 @@
+{
+  "name": "vitals-diff",
+  "owner": {
+    "name": "kaen7",
+    "url": "https://github.com/kaen7"
+  },
+  "metadata": {
+    "description": "Marketplace for vitals-diff — before/after React performance & bundle comparison plugin",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "vitals-diff",
+      "source": "./",
+      "description": "Compare a React app's Lighthouse performance & bundle size before vs. after a change (baseline branch vs. current). Next.js/Vite/CRA · single repo & monorepo.",
+      "version": "0.1.0",
+      "category": "performance",
+      "keywords": [
+        "performance",
+        "lighthouse",
+        "web-vitals",
+        "bundle-size",
+        "react"
+      ]
+    }
+  ]
+}
