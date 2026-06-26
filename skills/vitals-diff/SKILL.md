@@ -1,24 +1,86 @@
 ---
 name: vitals-diff
-description: "Use when comparing a React app's performance and bundle size before vs. after a code change. Triggers on: 'compare performance', 'did my change get faster', 'bundle size diff', 'Lighthouse before/after', 'performance regression check'. Supports Next.js/Vite/CRA, single repo and monorepo."
+description: "Use when verifying a React change before/after: performance, bundle size, and optionally login-gated routes + e2e. Triggers on: 'compare performance', 'did my change get faster', 'bundle size diff', 'Lighthouse before/after', 'performance regression check', 'verify my change', 'test the pages I changed'. Supports Next.js/Vite/CRA, single repo and monorepo, multi-scenario, auth, and declarative e2e."
 license: MIT
 metadata:
   author: kaen7
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
-# vitals-diff (before/after performance comparison)
+# vitals-diff (before/after change verification)
 
 Measures the **Lighthouse performance metrics + bundle size** of the base branch
-(Before) and the current working tree (After) in one go, then prints a markdown
-scoreboard. Use it to confirm — with numbers — whether a code change made things
-faster or slower.
+(Before) and the current working tree (After), then prints a markdown scoreboard.
+Use it to confirm — with numbers — whether a code change made things faster or slower.
+
+Two modes:
+
+- **Simple** (`scripts/compare-perf.mjs`) — one public route, quick check.
+- **Change-aware verify** (`scripts/verify.mjs`) — config-driven: measures the
+  routes the change actually affects, supports **login (auth-gated routes)** and
+  **declarative e2e**, and reports a 🟢 PASS / 🔴 FAIL verdict against thresholds.
 
 ## When to use
 
 - After editing code, to see the performance impact
 - To check whether a change grew or shrank the bundle
 - Before opening a PR, to catch a performance regression
+- To verify that the specific pages a change touched still work (e2e) and didn't regress
+
+## Change-aware verify (config mode)
+
+A single `vitals-diff.config.{mjs,js,json}` describes scenarios, auth, and thresholds
+and is committed to the repo (manage it over time). Flow:
+
+1. **Show the plan first** (selects affected scenarios from the git diff):
+   ```bash
+   node "${CLAUDE_PLUGIN_ROOT}/scripts/verify.mjs" --config <path> --plan
+   ```
+2. **Confirm/edit with the user**, then run for real (drop `--plan`). Use `--all` to
+   measure every scenario regardless of the diff.
+
+Config shape (see `examples/pagepress.vitals-diff.config.mjs`):
+
+```js
+export default {
+  base: "main",
+  app: "apps/web",
+  buildCmd: "pnpm --filter web build",   // monorepo internal-dep build
+  runs: 3,
+  thresholds: { perfScore: -3, lcp: "+10%", bundle: "+5%" }, // regression gate
+  auth: {
+    loginUrl: "/login",
+    steps: [                              // declarative login (email/password apps)
+      { fill: "input[name=email]", value: "$E2E_EMAIL" },     // $VAR ← env (never hardcode)
+      { fill: "input[name=password]", value: "$E2E_PASSWORD" },
+      { click: "button[type=submit]" },
+      { waitForUrl: "/dashboard" },
+    ],
+    // OAuth/SSO apps: capture a session once and reference it instead of steps:
+    // storageStatePath: "apps/web/.vitals-auth.json",   // gitignore this
+  },
+  scenarios: [
+    { name: "Home", route: "/", auth: false, critical: true },
+    { name: "Dashboard", route: "/dashboard", auth: true,
+      files: ["apps/web/app/**/dashboard/**"],            // only re-run when this area changes
+      e2e: [{ expectVisible: "text=Welcome" }] },
+  ],
+};
+```
+
+- **Change detection**: a scenario is selected when its route's page file changed,
+  its declared `files` globs changed, or (for `critical` scenarios) shared code changed.
+  When unsure it over-selects — confirm the plan before running.
+- **Auth**: logs in once per side; session cookies are fed to Lighthouse (`extraHeaders`)
+  so auth routes are measured as a real user, and reused as Playwright `storageState` for e2e.
+- **e2e steps** (run on the After side): `goto`, `fill`/`value`, `click`, `press`,
+  `waitForUrl`, `waitForSelector`, `waitMs`, `expectVisible`, `expectText`/`text`.
+- **Thresholds**: `perfScore` = min allowed score delta (e.g. `-3`); other metrics take
+  `"+N%"`, `"+Nms"`, or `"+NKB"` as the max allowed increase. Any breach → 🔴 FAIL (exit 2).
+
+> ⚠️ **Shared-DB safety**: if dev points at a prod DB (e.g. Arinaru/Supabase), auth
+> scenarios hit real data — use a dedicated **test account / isolated session** only.
+> Never commit credentials or storageState.
 
 ## How it works
 

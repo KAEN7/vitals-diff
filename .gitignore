@@ -4,3 +4,7 @@ scripts/package-lock.json
 vitals-diff-report.html
 *.log
 .DS_Store
+# captured auth sessions / local configs may contain secrets — never commit
+.vitals-auth.json
+**/.vitals-auth.json
+vitals-diff.config.local.*

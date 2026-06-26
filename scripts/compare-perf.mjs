@@ -226,7 +226,7 @@ function median(nums) {
   return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
 }
 
-async function runLighthouse({ chromeLauncher, lighthouse }, url, { runs, desktop }) {
+async function runLighthouse({ chromeLauncher, lighthouse }, url, { runs, desktop, extraHeaders }) {
   const chrome = await chromeLauncher.launch({
     chromeFlags: ["--headless=new", "--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage"],
     chromePath: process.env.CHROME_PATH || undefined,
@@ -238,6 +238,7 @@ async function runLighthouse({ chromeLauncher, lighthouse }, url, { runs, deskto
         port: chrome.port, output: "json", logLevel: "error", onlyCategories: ["performance"],
         formFactor: desktop ? "desktop" : "mobile",
         screenEmulation: desktop ? { mobile: false, width: 1350, height: 940, deviceScaleFactor: 1, disabled: false } : undefined,
+        ...(extraHeaders && Object.keys(extraHeaders).length ? { extraHeaders } : {}),
       });
       samples.push({
         score: Math.round((lhr.categories.performance.score || 0) * 100),
@@ -407,4 +408,16 @@ async function main() {
   }
 }
 
-main().catch((e) => { log.err(e.message); process.exit(1); });
+// ── exports (reused by verify.mjs / scenario runner) ─────────────────────────
+export {
+  loadDeps, git, detectPackageManager, detectProject, readPkg, buildApp,
+  linkModules, resolveNextBin, findFreePort, startStaticServer, startNextServer,
+  waitForServer, runLighthouse, dirSize, median, buildReport, diffCell,
+  fmtMs, fmtKB, log,
+};
+
+// Run the simple single-route CLI only when invoked directly.
+const invokedDirectly = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (invokedDirectly) {
+  main().catch((e) => { log.err(e.message); process.exit(1); });
+}

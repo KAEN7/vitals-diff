@@ -1,7 +1,7 @@
 {
   "name": "vitals-diff",
-  "version": "0.1.0",
-  "description": "Compare a React app's Lighthouse performance & bundle size before vs. after a change (baseline branch vs. current working tree). Supports Next.js/Vite/CRA and single/monorepo, and uses git worktree so it never touches your working tree.",
+  "version": "0.2.0",
+  "description": "Change-aware before/after verification for React apps: Lighthouse performance, bundle size, and optionally login-gated routes + declarative e2e. Selects the scenarios your change affects (git diff), runs them on baseline vs. current via git worktree (never touches your working tree). Next.js/Vite/CRA, single & monorepo.",
   "author": {
     "name": "kaen7"
   },
